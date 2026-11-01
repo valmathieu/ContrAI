@@ -188,6 +188,28 @@ class LatePledgePage(FakePage):
         return super().locator(selector)
 
 
+class LateNotesPage(FakePage):
+    """A page whose release notes are drawn only after the walk first looked.
+
+    Until they are closed they cover the online action, so its click fails —
+    what a container login was measured doing after a site release.
+    """
+
+    def __init__(self, matches):
+        super().__init__(matches)
+        self.probes = 0
+
+    def locator(self, selector):
+        closed = "#notes-close" in self.clicks
+        if selector == "#notes-close":
+            self.probes += 1
+            drawn = self.probes > 1 and not closed
+            return FakeLocator(self, selector, ["x"] if drawn else [])
+        if selector == "#online":
+            return FakeLocator(self, selector, ["Online"] if closed else [])
+        return super().locator(selector)
+
+
 class LateTutorialPage(FakePage):
     """A landing page whose tutorial is drawn only after the walk first looked.
 
@@ -454,6 +476,50 @@ class TestMenu:
         assert (drain(scenario), page.clicks) == (
             True, ["#online", "#pledge-ok", "#observe", "#variant"]
         )
+
+    def test_release_notes_showing_are_closed_before_the_menu(self, profile):
+        page = FakePage({"#notes-close": ["x"], "#online": ["Online"],
+                         "#observe": ["Watch"], "#variant": ["Contree"]})
+
+        async def scenario():
+            return await Spectator(page, profile).enter_variant()
+
+        assert (drain(scenario), page.clicks) == (
+            False, ["#notes-close", "#online", "#observe", "#variant"]
+        )
+
+    def test_release_notes_drawn_late_are_closed_and_online_retried(self, profile):
+        page = LateNotesPage({"#observe": ["Watch"], "#variant": ["Contree"]})
+
+        async def scenario():
+            return await Spectator(page, profile).enter_variant()
+
+        assert (drain(scenario), page.clicks) == (
+            False, ["#notes-close", "#online", "#observe", "#variant"]
+        )
+
+    def test_a_blocked_online_action_with_no_notes_names_the_key(self, profile):
+        page = FakePage({"#observe": ["Watch"], "#variant": ["Contree"]})
+
+        async def scenario():
+            await Spectator(page, profile).enter_variant()
+
+        with pytest.raises(BrowserError, match="mode_online"):
+            drain(scenario)
+
+    def test_a_profile_naming_no_notes_never_probes_for_them(self, profile):
+        page = FakePage({"#online": ["Online"], "#observe": ["Watch"],
+                         "#variant": ["Contree"]})
+        bare = dataclasses.replace(
+            profile,
+            selectors=dataclasses.replace(profile.selectors, release_notes_close=None),
+        )
+
+        async def scenario():
+            return await Spectator(page, bare).close_release_notes()
+
+        assert (drain(scenario), page.clicks) == (False, [])
+        assert ("locator", "#notes-close") not in page.trace
 
     def test_a_blocked_menu_with_no_pledge_still_names_the_key(self, profile):
         page = FakePage({"#online": ["Online"], "#variant": ["Contree"]})
@@ -1515,6 +1581,30 @@ class TestLobbyWalk:
 
         assert (drain(scenario), page.clicks) == (
             True, ["#online", "#pledge-ok", "#new-games", "#new-variant"])
+
+    def test_release_notes_drawn_late_are_closed_on_the_way_to_the_lobby(self, profile):
+        class LateNotesLobby(ScreenPage):
+            def __init__(self):
+                super().__init__({"#new-games": ["New"], "#new-variant": ["Contree"]})
+                self.probes = 0
+
+            def locator(self, selector):
+                closed = "#notes-close" in self.clicks
+                if selector == "#notes-close":
+                    self.probes += 1
+                    drawn = self.probes > 1 and not closed
+                    return FakeLocator(self, selector, ["x"] if drawn else [])
+                if selector == "#online":
+                    return FakeLocator(self, selector, ["Online"] if closed else [])
+                return super().locator(selector)
+
+        page = LateNotesLobby()
+
+        async def scenario():
+            return await Spectator(page, profile).enter_lobby()
+
+        assert (drain(scenario), page.clicks) == (
+            False, ["#notes-close", "#online", "#new-games", "#new-variant"])
 
     def test_a_blocked_lobby_menu_with_no_pledge_names_the_key(self, profile):
         page = ScreenPage({"#online": ["Online"]})

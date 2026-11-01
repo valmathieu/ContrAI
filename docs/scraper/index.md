@@ -367,7 +367,13 @@ probing for the first-visit tutorial — and, since a cold browser has been meas
 that one look, dismisses it and retries once when the login entry refuses a click — opens the
 address form through its own entry, and, because
 the first-use pledge can be drawn a moment after it was looked for, answers it and retries once
-when the spectator menu refuses a click.
+when the spectator menu refuses a click. The site's release notes get the same treatment one step
+earlier: after a site release they are drawn over the menu once per account, right after login, and
+the online action takes no click until they are closed. The walk closes them if they show before that
+click, and closes them and retries once if the click is refused. Their close control is the optional
+`release_notes_close` key, filtered on visibility because the notes' window stays in the DOM once
+closed. Measured on 2026-10-31: 63 fleet logins failed on the online action behind a version's notes,
+while accounts that had already seen them walked on.
 
 **A selector that matches translated text is a latent fault, and it fires the first time the site
 is reached from somewhere else.** The site chooses the interface language for the visitor, so the

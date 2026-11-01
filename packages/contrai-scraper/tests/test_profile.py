@@ -277,6 +277,18 @@ class TestSelectors:
             "#pledge-ok",
         )
 
+    def test_the_optional_release_notes_close_is_read(self, profile):
+        assert profile.selectors.release_notes_close == "#notes-close"
+
+    def test_a_profile_naming_no_release_notes_close_loads(self, tmp_path, profile_text):
+        # Optional: a profile written before the site drew notes still loads.
+        path = tmp_path / "p.toml"
+        path.write_text(
+            profile_text.replace('release_notes_close = "#notes-close"\n', ""),
+            encoding="utf-8",
+        )
+        assert load_profile(path).selectors.release_notes_close is None
+
     def test_the_optional_rail_toggle_is_read(self, profile):
         assert profile.selectors.rail_show == "#rail-in:visible"
 

@@ -333,6 +333,48 @@ class Spectator:
         await self._click("pledge_accept")
         return True
 
+    async def close_release_notes(self) -> bool:
+        """Close the site's release notes if they are showing.
+
+        Returns:
+            Whether they were there to close. Like the pledge, they appear
+            once per account — after a site release, over the menu the walk
+            starts from — so they are probed rather than waited for. A
+            profile naming no ``release_notes_close`` never finds them.
+
+        Raises:
+            BrowserError: If they are showing and their close control would
+                not take a click.
+        """
+
+        if self._selectors.release_notes_close is None:
+            return False
+        if await self._showing("release_notes_close") is None:
+            return False
+        await self._click("release_notes_close")
+        return True
+
+    async def _click_online(self) -> None:
+        """Take the online action, closing the release notes that may cover it.
+
+        Probed once before the click, which is the common case of notes drawn
+        while the login settled, and once more after a failed click: notes
+        drawn a moment after the probe still cover the action, and one close
+        and one retry is the pattern the pledge has on the steps after it.
+
+        Raises:
+            BrowserError: If the action is not there, or is blocked by
+                anything but the notes, naming ``mode_online``.
+        """
+
+        await self.close_release_notes()
+        try:
+            await self._click("mode_online")
+        except BrowserError:
+            if not await self.close_release_notes():
+                raise
+            await self._click("mode_online")
+
     async def enter_variant(self) -> bool:
         """Walk to the variant. The server chooses the table.
 
@@ -345,7 +387,7 @@ class Spectator:
             BrowserError: If a menu step is not there.
         """
 
-        await self._click("mode_online")
+        await self._click_online()
         answered = await self.answer_pledge()
         try:
             await self._click("mode_observe")
@@ -394,7 +436,7 @@ class Spectator:
         """
 
         self._require_lobby()
-        await self._click("mode_online")
+        await self._click_online()
         answered = await self.answer_pledge()
         try:
             await self._click("mode_new_games")
