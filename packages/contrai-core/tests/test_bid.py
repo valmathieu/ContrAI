@@ -208,6 +208,13 @@ class TestLadderTop:
         rules = RuleConfig(extended_trump_choices=True, all_trump_belote=regime)
         assert ladder_top(TrumpVariant.ALL_TRUMP, rules) == top
 
+    @pytest.mark.parametrize("suit", ContractBid.VALID_SUITS)
+    def test_an_uncapped_table_runs_to_240_everywhere(self, suit):
+        # §9.4: the cap goes for every trump choice, whatever the regime.
+        rules = RuleConfig(bids_above_ladder_top=True,
+                           all_trump_belote=AllTrumpBelote.NONE)
+        assert ladder_top(suit, rules) == 240
+
     def test_the_belote_regime_does_not_move_the_other_modes(self):
         rules = RuleConfig(extended_trump_choices=True,
                            all_trump_belote=AllTrumpBelote.FOUR)

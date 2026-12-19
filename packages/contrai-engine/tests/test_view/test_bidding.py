@@ -192,6 +192,17 @@ class TestBiddingPromptText:
         assert "AT'" not in text
 
 
+    def test_an_uncapped_table_keeps_suggesting_raises_past_180(
+        self, four_players
+    ):
+        _north, east, south, _west = four_players
+        rules = RuleConfig(bids_above_ladder_top=True)
+        auction = Auction.empty(rules=rules).apply(
+            ContractBid(east, 180, Suit.HEARTS)
+        )
+        assert "'190 H'" in _bidding_prompt_text(auction, south).plain
+
+
 class TestBidRejectionText:
     """The unparseable-input notice tracks the cheapest legal raise."""
 

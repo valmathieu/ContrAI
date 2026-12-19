@@ -2010,3 +2010,25 @@ class TestBelotePerPair:
         round_ = self._round(players, pairs={"N": (Suit.HEARTS, Suit.SPADES)})
         assert round_.belote_counts_by_side[TeamSide.NS] == 2
         assert score_round(round_).scores[TeamSide.NS] == 40
+
+
+class TestContractAboveTheLadderTop:
+    """§9.4 — a bid no pile can reach is scored like any other contract."""
+
+    def test_the_tournament_table_marks_its_failure_as_a_flat_160(self, players):
+        # The shape of obs-85f029e5 round 11: 190 doubled, failed on 119
+        # points, marked (160 + 160) x 2.
+        rules = RuleConfig.tournament()
+        score = score_round(
+            _split_round(players, 190, attack=119, defense=43, declarer="N",
+                         doubled=True, rules=rules)
+        )
+        assert score.contract_made is False
+        assert score.marks[TeamSide.EW] == Mark(160, 160)
+        assert score.scores == {TeamSide.NS: 0, TeamSide.EW: 640}
+
+    def test_only_a_sweep_makes_it(self, players):
+        rules = RuleConfig(bids_above_ladder_top=True)
+        score = score_round(_sweep_round(players, 190, rules=rules))
+        assert score.contract_made is True
+        assert score.marks[TeamSide.NS] == Mark(250, 190)

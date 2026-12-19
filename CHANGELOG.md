@@ -14,6 +14,7 @@ All five workspace packages (`contrai-core`, `contrai-data`, `contrai-engine`, `
 - (scraper) A down fleet worker gets a probation login after `revive_after_minutes`, doubling to `revive_max_minutes`; `revive_attempts` failures retire it. See [scraper docs](docs/scraper/index.md).
 - (scraper) `[fleet].seekers` (default 0) keeps workers on the online menu that all hunt each lobby start at once; the watcher stays, the first table claim wins. See [scraper docs](docs/scraper/index.md).
 - `deploy/drain.sh` drains the box's fleet, waits for `fleet_drained`, then stops the service, so a planned stop loses no game. See `deploy/install.md` §5.
+- (core) `RuleConfig.bids_above_ladder_top` (off by default, on in `tournament`) lets numeric bids run to 240 under any trump, as the observed tables do. See [core docs](docs/core/index.md).
 
 ### Fixed
 

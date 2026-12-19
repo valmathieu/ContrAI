@@ -1414,6 +1414,34 @@ class TestSoloSlamAvailability:
             auction.apply(bid)
 
 
+class TestBidsAboveLadderTop:
+    """§9.4 — a table may let numeric bids run past the mode's ceiling."""
+
+    @pytest.mark.parametrize("value", [190, 230, 240])
+    def test_refused_by_default(self, four_players, north, value):
+        bid = ContractBid(north, value, Suit.HEARTS)
+        assert Auction.empty().is_legal(bid) is False
+        with pytest.raises(IllegalBidError):
+            Auction.empty().apply(bid)
+
+    @pytest.mark.parametrize("value", [190, 230, 240])
+    def test_legal_and_enumerated_when_on(self, four_players, north, value):
+        auction = Auction.empty(rules=RuleConfig(bids_above_ladder_top=True))
+        bid = ContractBid(north, value, Suit.HEARTS)
+        assert auction.is_legal(bid) is True
+        assert bid in auction.legal_actions(north)
+
+    def test_precedence_still_holds_past_180(self, four_players, north, east):
+        auction = Auction.empty(
+            rules=RuleConfig(bids_above_ladder_top=True)
+        ).apply(ContractBid(north, 230, Suit.HEARTS))
+        assert auction.is_legal(ContractBid(east, 190, Suit.SPADES)) is False
+        assert auction.is_legal(ContractBid(east, 240, Suit.SPADES)) is True
+        assert auction.is_legal(
+            ContractBid(east, SlamLevel.SLAM, Suit.SPADES)
+        ) is True
+
+
 class TestSlamDoublingSwitches:
     """§9.4 / §5.3 — two independent switches, both on by default."""
 

@@ -152,7 +152,7 @@ def _panel_preset_list(names: Sequence[str], selected: str) -> Panel:
     """
     rows = Text()
     rows.append("Ruleset", style=f"bold {FG}")
-    rows.append("   (a named set of the 22 table rules)\n\n", style=DIM)
+    rows.append("   (a named set of the 27 table rules)\n\n", style=DIM)
     for index, name in enumerate(names, start=1):
         line = Text()
         if name == selected:

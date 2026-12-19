@@ -189,7 +189,8 @@ def _bidding_prompt_text(
     else:
         # The worked contract example tracks the auction: show the
         # cheapest *legal* raise (100 once 90 stands), never the bare
-        # 80 floor. Dropped entirely past 180, where only Slam remains.
+        # 80 floor. Dropped entirely past the table's ladder top,
+        # where only Slam remains.
         options: list[str] = []
         min_value = _cheapest_legal_raise(legal)
         if min_value is not None:
@@ -220,8 +221,8 @@ def _bidding_prompt_text(
 def _cheapest_legal_raise(legal: Iterable[Bid]) -> Optional[int]:
     """Smallest numeric contract value among the given legal actions.
 
-    Returns ``None`` when no numeric raise remains — past 180 only the
-    Slam family is left, and its value is a ``SlamLevel``, not an
+    Returns ``None`` when no numeric raise remains — past the ladder top only
+    the Slam family is left, and its value is a ``SlamLevel``, not an
     ``int``, so it is filtered out here.
     """
     return min(
@@ -239,8 +240,8 @@ def _bid_rejection_text(auction: Auction, player: BasePlayer) -> Text:
 
     The worked contract example tracks the auction exactly like
     :func:`_bidding_prompt_text`: once 90 stands the notice suggests
-    '100 h', and past 180 — where only the Slam family remains — the
-    numeric example is dropped entirely.
+    '100 h', and past the ladder top — where only the Slam family
+    remains — the numeric example is dropped entirely.
     """
     examples = ["'pass'", "'double'", "'redouble'"]
     min_value = _cheapest_legal_raise(auction.legal_actions(player))
