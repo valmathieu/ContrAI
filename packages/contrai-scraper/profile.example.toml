@@ -43,6 +43,11 @@ variant = "#placeholder-variant"
 # blocks the spectator menu until it is.
 pledge_dialog = "#placeholder-pledge"
 pledge_accept = "#placeholder-pledge-ok"
+# Optional. A site release can draw its notes over the menu once per account,
+# right after login, and the online action takes no click until they are
+# closed. Their window stays in the DOM afterwards, so filter the close
+# control on visibility. Leave the key out where nothing is drawn there.
+release_notes_close = "#placeholder-release-notes-close:visible"
 tournament_marker = "#placeholder-table-kind"
 tournament_marker_text = "placeholder"
 next_table = "#placeholder-next"

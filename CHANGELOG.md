@@ -17,6 +17,7 @@ All five workspace packages (`contrai-core`, `contrai-data`, `contrai-engine`, `
 
 ### Fixed
 
+- (scraper) The walk closes the site's post-release notes before the online action, via the optional `release_notes_close` key; 63 fleet logins failed behind them. See [scraper docs](docs/scraper/index.md).
 - (scraper) A fleet worker whose lobby sends only keepalives for 15 min (`HALL_QUIET_S`) now logs `hall_deaf` and rebuilds; such workers sat deaf for 4–15 h. See [scraper docs](docs/scraper/index.md).
 - (scraper) The fleet's `standing_by` journal line names the page's place as `place`; it used to overwrite the line's `at` timestamp with `menu` or `table`.
 - (engine) `contrai verify` accepts the team's 250 card points on a failed Solo Slam the team swept; all six such corpus rounds were wrongly `suspect`. See [engine docs](docs/engine/index.md).

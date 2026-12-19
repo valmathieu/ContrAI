@@ -181,6 +181,15 @@ class SelectorSection:
     variant: Selector
     pledge_dialog: Selector
     pledge_accept: Selector
+    release_notes_close: Selector | None
+    """Optional: the close control of the release notes drawn after login.
+
+    The site shows its notes for a new version over the menu, once per
+    account, and until they are closed the online action takes no click.
+    Filtered on visibility, since the notes' window stays in the DOM once
+    closed. ``None`` where nothing is drawn over the menu.
+    """
+
     tournament_marker: Selector
     tournament_marker_text: str
     next_table: Selector
@@ -923,6 +932,7 @@ def _selectors(table: _Table) -> SelectorSection:
         variant=table.selector("variant"),
         pledge_dialog=table.selector("pledge_dialog"),
         pledge_accept=table.selector("pledge_accept"),
+        release_notes_close=table.optional_selector("release_notes_close"),
         tournament_marker=table.selector("tournament_marker"),
         tournament_marker_text=table.string("tournament_marker_text"),
         next_table=table.selector("next_table"),
