@@ -152,6 +152,8 @@ The first player to speak is the one after the dealer in the turn direction — 
   
   > The ladder top is simply the last 10-point step at or below that ceiling, which is why the two columns never match exactly. Cards plus the last-trick bonus cap at 152 + 10 = **162**, so a mode with no Belote available stops the ladder at 160; each Belote the regime allows lifts the ceiling by 20 (182, then 242) and the ladder along with it (180, then 240). The steps above 160 are therefore only feasible with the required **Belote** in hand. The auction does **not** enforce that at bid time: bidding one of them without the Belote is legal but commits the bidder to a contract they cannot make on cards alone, which will *fail* at scoring.
 
+  - **Table option — bids above the ladder top** (off by default, §9): switched on, the numeric ladder runs to **240** under every trump choice. A bid above what the mode can take can only be made by winning all 8 tricks; otherwise it fails like any other contract. The observed online tournament tables play it on: a 190 ♥ doubled and a 230 ♦ redoubled were both accepted, and both failed.
+
 - **Bid Slam**. A special bid declaring your team will take **all 8 tricks**. Contract base value **250** points. Slam outranks any numeric bid: once bid, no further contract bid is legal (numeric, Slam, or Solo Slam). *Double* and *redouble* are available against a Slam by default but this can be turned off (see §5.3).
 
 - **Bid Solo Slam**. A stronger all-tricks bid declaring that the **bidder personally** will win every one of the 8 tricks — their partner may play normally but is forbidden from winning any trick. Contract base value **500** points. Solo Slam outranks any numeric bid, but it **cannot be bid after a Slam** — once a Slam is on the table, the auction is closed to further contract bids. A Solo Slam closes the ladder in exactly the same way: once it is bid, no further contract bid is legal either. What is *asymmetric* is only the Slam → Solo Slam direction — Slam blocks the higher-ranked Solo Slam, where plain precedence would have let it through. *Double* and *redouble* are available against a Solo Slam by default but this can be turned off (see §5.3).
@@ -503,6 +505,7 @@ The *documented only* rows are tracked together as a deferred-variants checklist
 | 5-point bid increments (six-card auction only) | **off** / on | documented only | §5.2  |
 | Forced dealer bid                              | **off** / on | documented only | §5.1  |
 | Solo Slam available                            | **on** / off | configurable    | §5.2  |
+| Bids above the ladder top                      | **off** / on | configurable    | §5.2  |
 | Nullo contract available                       | **off** / on | documented only | §5.2  |
 | Slam can be doubled                            | **on** / off | configurable    | §5.3  |
 | Solo Slam can be doubled                       | **on** / off | configurable    | §5.3  |

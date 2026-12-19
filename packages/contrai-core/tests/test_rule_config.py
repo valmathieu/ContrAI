@@ -45,6 +45,8 @@ class TestDefaults:
         assert cfg.reshuffle_every_round is False
         assert (cfg.solo_slam_available, cfg.slam_can_be_doubled,
                 cfg.solo_slam_can_be_doubled) == (True, True, True)
+        # §5.2: each mode's numeric ladder stops at what it can take.
+        assert cfg.bids_above_ladder_top is False
         assert cfg.under_trump_exemption is True
         assert cfg.solo_slam_gives_the_lead is False
         assert cfg.belote_counts_toward_contract is True
@@ -67,8 +69,8 @@ class TestDefaults:
         assert cfg.rounding is Rounding.EXACT
         assert cfg.win_on_belote_points_alone is True
 
-    def test_has_exactly_26_fields(self):
-        assert len(dataclasses.fields(RuleConfig)) == 26
+    def test_has_exactly_27_fields(self):
+        assert len(dataclasses.fields(RuleConfig)) == 27
 
     def test_target_scores_constant(self):
         assert TARGET_SCORES == (500, 1000, 1500, 2000, 3000, 4000, 5000)
@@ -126,7 +128,7 @@ class TestPresets:
         assert set(PRESETS) == {"classic", "tournament"}
         assert PRESETS["classic"] == RuleConfig()
 
-    def test_tournament_moves_exactly_eight_knobs_off_classic(self):
+    def test_tournament_moves_exactly_nine_knobs_off_classic(self):
         tournament = RuleConfig.tournament()
         assert PRESETS["tournament"] == tournament
         moved = {
@@ -136,6 +138,7 @@ class TestPresets:
         }
         assert moved == {
             "turn_direction",
+            "bids_above_ladder_top",
             "any_failure_marks_160",
             "only_announced_points_multiplied",
             "solo_slam_gives_the_lead",
@@ -145,6 +148,9 @@ class TestPresets:
             "dispute_resolution",
         }
         assert tournament.turn_direction is TurnDirection.CLOCKWISE
+        # obs-85f029e5 round 11 (190♥) and obs-04ccc09c round 10 (230♦):
+        # the site took both bids above the suit ladder's 180.
+        assert tournament.bids_above_ladder_top is True
         assert tournament.any_failure_marks_160 is True
         assert tournament.only_announced_points_multiplied is False
         assert tournament.solo_slam_gives_the_lead is True

@@ -159,9 +159,9 @@ class ContractBid(Bid[ActorT]):
     Attributes:
         value: A numeric step (80, 90, 100, …, 240), or a
             :class:`SlamLevel` member for the all-tricks contracts. The
-            steps past 180 exist only for the all-trump ``four`` belote
-            regime; :func:`ladder_top` is what keeps them out of the
-            other modes.
+            steps past 180 exist for the all-trump ``four`` belote regime
+            and for tables with ``bids_above_ladder_top`` on;
+            :func:`ladder_top` is what keeps them out everywhere else.
         suit: The trump — one of the four :class:`Suit` members or
             either :class:`TrumpVariant`. See :attr:`VALID_SUITS`.
     """
@@ -218,7 +218,7 @@ class ContractBid(Bid[ActorT]):
         commits to, used both for auction precedence and as one of the
         two halves of the Slam-family scoring formula.
         ``SlamLevel.SLAM`` → 250, ``SlamLevel.SOLO_SLAM`` → 500. (Both
-        still outrank the numeric ceiling of 180.)
+        still outrank the last numeric step, 240.)
 
         The final at-risk amount on a Slam-family round is
         ``substitute + base × multiplier`` where ``substitute``
@@ -298,6 +298,13 @@ _ALL_TRUMP_LADDER_TOP: Mapping[AllTrumpBelote, int] = MappingProxyType({
     AllTrumpBelote.FOUR: 240,
 })
 
+#: The last numeric step a bid can name at all, which is where the ladder
+#: stops at a table that does not cap it per mode (§9.4,
+#: ``bids_above_ladder_top``).
+_LAST_NUMERIC_STEP: int = max(
+    value for value in ContractBid.VALID_VALUES if isinstance(value, int)
+)
+
 
 def bookable_suits(rules: RuleConfig) -> tuple[ContractSuit, ...]:
     """The trump choices a table under ``rules`` accepts (§5.2, §9.2).
@@ -351,6 +358,10 @@ def ladder_top(contract_suit: ContractSuit, rules: RuleConfig) -> int:
     admits none (160), and all trump follows the table's
     ``all_trump_belote`` regime (160 / 180 / 240).
 
+    A table with ``bids_above_ladder_top`` on drops that per-mode cap: the
+    ladder then runs to its last step, 240, under every trump choice. Such
+    a contract can only be made by taking all 8 tricks.
+
     Bidding a step only a Belote can reach is legal without holding it —
     the auction does not check hands — but commits the bidder to a
     contract that will fail on cards alone.
@@ -365,6 +376,8 @@ def ladder_top(contract_suit: ContractSuit, rules: RuleConfig) -> int:
         choice at its own base value.
     """
 
+    if rules.bids_above_ladder_top:
+        return _LAST_NUMERIC_STEP
     if contract_suit is TrumpVariant.NO_TRUMP:
         return 160
     if contract_suit is TrumpVariant.ALL_TRUMP:

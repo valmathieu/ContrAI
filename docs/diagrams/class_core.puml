@@ -186,6 +186,7 @@ package "rule_config.py" as p_rule_config {
         + reshuffle_every_round : bool = False
         .. §9.4 bidding ..
         + solo_slam_available : bool = True
+        + bids_above_ladder_top : bool = False
         + slam_can_be_doubled : bool = True
         + solo_slam_can_be_doubled : bool = True
         .. §9.5 card play ..
@@ -606,7 +607,9 @@ package "auction.py" as p_auction {
       ""bookable_suits"" drops both variants unless
       ""extended_trump_choices"" is on, and ""ladder_top""
       caps each mode (suit 180, no trump 160, all trump
-      160/180/240 by belote regime). Slam-family bids are
+      160/180/240 by belote regime), or runs to 240
+      everywhere under ""bids_above_ladder_top"".
+      Slam-family bids are
       never ladder-capped.
       ""bookable~_values"" drops the Solo Slam when the
       table withdraws it, and the two

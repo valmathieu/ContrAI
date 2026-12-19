@@ -85,7 +85,7 @@ TARGET_SCORES: tuple[int, ...] = (500, 1000, 1500, 2000, 3000, 4000, 5000)
 
 @dataclass(frozen=True, slots=True)
 class RuleConfig:
-    """The 22 configurable table rules of ``contree-domain.md`` §9.
+    """The 27 configurable table rules of ``contree-domain.md`` §9.
 
     Defaults are the catalogue's bold values. Two combinations are
     documented as inert rather than rejected: ``failed_slam_marks_announced_points``
@@ -100,6 +100,8 @@ class RuleConfig:
         all_trump_belote: Belote regime under an all-trump contract (§9.2).
         reshuffle_every_round: Shuffle instead of cut between rounds (§9.3).
         solo_slam_available: Solo Slam is on the bid ladder (§9.4).
+        bids_above_ladder_top: Numeric bids run to 240 whatever the trump
+            choice, past what the mode can take (§9.4).
         slam_can_be_doubled: A Slam may be doubled (§9.4).
         solo_slam_can_be_doubled: A Solo Slam may be doubled (§9.4).
         under_trump_exemption: A void player may discard instead of
@@ -148,6 +150,7 @@ class RuleConfig:
     reshuffle_every_round: bool = False
     # --- §9.4 Bidding ---
     solo_slam_available: bool = True
+    bids_above_ladder_top: bool = False
     slam_can_be_doubled: bool = True
     solo_slam_can_be_doubled: bool = True
     # --- §9.5 Card play ---
@@ -206,8 +209,9 @@ class RuleConfig:
     def tournament(cls) -> RuleConfig:
         """The rule set the observed online tournament tables play.
 
-        Eight knobs off the §9 defaults, each read off the captured
-        tables rather than assumed: play runs clockwise, any failed
+        Nine knobs off the §9 defaults, each read off the captured
+        tables rather than assumed: play runs clockwise, the auction
+        takes numeric bids above the mode's ladder top, any failed
         contract marks the flat 160, the double multiplier applies to the
         whole mark rather than to the announced component alone, a Solo
         Slam declarer opens trick 1, an unannounced sweep keeps its
@@ -215,6 +219,11 @@ class RuleConfig:
         sweep marks the team's 250 rather than the Solo Slam's 500, a
         defense that sweeps marks the same 250 substitute, and a genuine
         tie holds the attack's points for whoever wins the next contract.
+
+        The open ladder was read off two suit contracts past 180:
+        obs-85f029e5 round 11 (190♥ doubled) and obs-04ccc09c round 10
+        (230♦ redoubled). Both failed and were marked like any other
+        failure.
 
         The two sweep knobs were measured over the V5 corpus's 59
         sweeps. obs-579624dd round 7 (140♦ doubled) and obs-7bfd7f3f
@@ -240,6 +249,7 @@ class RuleConfig:
         """
         return cls(
             turn_direction=TurnDirection.CLOCKWISE,
+            bids_above_ladder_top=True,
             any_failure_marks_160=True,
             only_announced_points_multiplied=False,
             solo_slam_gives_the_lead=True,

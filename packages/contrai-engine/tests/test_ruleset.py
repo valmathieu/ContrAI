@@ -32,6 +32,7 @@ CLASSIC_TOML = (
     "\n"
     "[bidding]\n"
     "solo_slam_available      = true\n"
+    "bids_above_ladder_top    = false\n"
     "slam_can_be_doubled      = true\n"
     "solo_slam_can_be_doubled = true\n"
     "\n"
