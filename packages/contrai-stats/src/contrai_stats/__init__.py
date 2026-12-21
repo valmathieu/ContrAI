@@ -50,6 +50,8 @@ from .facts import (
     side_round,
     side_rounds,
 )
+from .labels import LANGS, Labels
+from .plates import draw_duo, plate_paths
 from .selection import (
     Catalog,
     CatalogGame,
@@ -103,6 +105,12 @@ __all__ = [
     "precisions",
     "side_round",
     "side_rounds",
+    # labels
+    "LANGS",
+    "Labels",
+    # plates
+    "draw_duo",
+    "plate_paths",
     # selection
     "Catalog",
     "CatalogGame",
