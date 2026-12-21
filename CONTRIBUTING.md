@@ -48,6 +48,8 @@ Run the tests:
 uv run --package contrai-core pytest
 uv run --package contrai-data pytest
 uv run --package contrai-engine pytest
+uv run --package contrai-scraper pytest
+uv run --package contrai-stats pytest
 ```
 
 Run the CLI engine:
@@ -170,20 +172,21 @@ this size.
 
 ## Tests
 
-`contrai-core`, `contrai-data`, `contrai-engine` and `contrai-scraper` use
-pytest. Tests are mandatory for:
+`contrai-core`, `contrai-data`, `contrai-engine`, `contrai-scraper` and
+`contrai-stats` use pytest. Tests are mandatory for:
 
 - New Model-layer code in the engine (non-negotiable per project rules)
 - New types or invariants in `contrai-core`
 - New record events, tokens, codec branches or projection rules in `contrai-data`
 - New profile keys, wire-parsing branches or record-assembly rules in `contrai-scraper`
+- New facts, tallies, selection queries, labels or plate helpers in `contrai-stats`
 - Bug fixes — write a test that fails before the fix and passes after; it's
   the cheapest insurance against regression
 
 `contrai-analyzer` doesn't currently have a test suite. When it grows one, this
 section gets updated and it joins the CI matrix.
 
-CI runs pytest on `core`, `data`, `engine` and `scraper` on every PR. The merge
+CI runs pytest on `core`, `data`, `engine`, `scraper` and `stats` on every PR. The merge
 button is blocked until tests pass.
 
 Run locally before pushing:
@@ -193,6 +196,7 @@ uv run --package contrai-core pytest
 uv run --package contrai-data pytest
 uv run --package contrai-engine pytest
 uv run --package contrai-scraper pytest
+uv run --package contrai-stats pytest
 ```
 
 To see which lines and branches a suite actually reaches, add `--cov`

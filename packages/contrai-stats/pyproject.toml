@@ -17,6 +17,9 @@ test = [
   "pytest-cov>=6.0"
 ]
 
+[project.scripts]
+contrai-stats = "contrai_stats.cli:main"
+
 # The importable package lives under src/; nothing at the package root ships.
 [tool.setuptools.packages.find]
 where = ["src"]
