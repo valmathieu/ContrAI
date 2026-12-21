@@ -1,0 +1,22 @@
+[project]
+name = "contrai-stats"
+version = "0.6.0"
+description = "Corpus statistics and report plates for the ContrAI monorepo"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "contrai-core",
+    "contrai-data",
+    "matplotlib>=3.10.8",
+    "numpy>=2.4.3",
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8.4",
+  "pytest-cov>=6.0"
+]
+
+# The importable package lives under src/; nothing at the package root ships.
+[tool.setuptools.packages.find]
+where = ["src"]
