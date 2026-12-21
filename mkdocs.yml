@@ -114,6 +114,9 @@ nav:
   - Scraper:
       - Overview: scraper/index.md
       - API reference: scraper/api.md
+  - Stats:
+      - Overview: stats/index.md
+      - API reference: stats/api.md
   - AI Ladder:
       - Overview: ai-ladder/index.md
       - Rule-based: ai-ladder/rule_based.md

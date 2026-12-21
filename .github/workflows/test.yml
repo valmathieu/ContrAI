@@ -30,6 +30,7 @@ jobs:
           - contrai-data
           - contrai-engine
           - contrai-scraper
+          - contrai-stats
 
     steps:
       - name: Checkout

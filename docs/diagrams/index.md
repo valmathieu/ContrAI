@@ -20,6 +20,7 @@ Colour encodes **which package owns the element**, reused consistently across ev
 | `contrai-engine`     | `#E89A4F`   | `#FFEFD9`   | `#B26A28` |
 | `contrai-analyzer`   | `#7AC178`   | `#E8F5E9`   | `#3F8C3D` |
 | `contrai-scraper`    | `#9B7FCC`   | `#EDE7F6`   | `#5E4495` |
+| `contrai-stats`      | `#E57FA3`   | `#FCE4EC`   | `#AD3B6A` |
 | Stub / unimplemented | `#9E9E9E`   | `#EEEEEE`   | `#616161` |
 | External / stdlib    | `#9E9E9E`   | `#EEEEEE`   | `#616161` |
 | `<<future>>`         | greyed      | greyed      | dashed    |

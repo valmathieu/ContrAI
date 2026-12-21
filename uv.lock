@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.14"
 
 [manifest]
@@ -9,6 +9,7 @@ members = [
     "contrai-data",
     "contrai-engine",
     "contrai-scraper",
+    "contrai-stats",
     "contrai-workspace",
 ]
 
@@ -472,15 +473,45 @@ requires-dist = [
 provides-extras = ["test"]
 
 [[package]]
+name = "contrai-stats"
+version = "0.6.0"
+source = { editable = "packages/contrai-stats" }
+dependencies = [
+    { name = "contrai-core" },
+    { name = "contrai-data" },
+    { name = "matplotlib" },
+    { name = "numpy" },
+]
+
+[package.optional-dependencies]
+test = [
+    { name = "pytest" },
+    { name = "pytest-cov" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "contrai-core", editable = "packages/contrai-core" },
+    { name = "contrai-data", editable = "packages/contrai-data" },
+    { name = "matplotlib", specifier = ">=3.10.8" },
+    { name = "numpy", specifier = ">=2.4.3" },
+    { name = "pytest", marker = "extra == 'test'", specifier = ">=8.4" },
+    { name = "pytest-cov", marker = "extra == 'test'", specifier = ">=6.0" },
+]
+provides-extras = ["test"]
+
+[[package]]
 name = "contrai-workspace"
 version = "0.0.0"
 source = { virtual = "." }
+default-groups = ["docs"]
 dependencies = [
     { name = "contrai-analyzer" },
     { name = "contrai-core", extra = ["test"] },
     { name = "contrai-data", extra = ["test"] },
     { name = "contrai-engine", extra = ["test"] },
     { name = "contrai-scraper", extra = ["test"] },
+    { name = "contrai-stats", extra = ["test"] },
 ]
 
 [package.dev-dependencies]
@@ -499,6 +530,7 @@ requires-dist = [
     { name = "contrai-data", extras = ["test"], editable = "packages/contrai-data" },
     { name = "contrai-engine", extras = ["test"], editable = "packages/contrai-engine" },
     { name = "contrai-scraper", extras = ["test"], editable = "packages/contrai-scraper" },
+    { name = "contrai-stats", extras = ["test"], editable = "packages/contrai-stats" },
 ]
 
 [package.metadata.requires-dev]

@@ -1,7 +1,7 @@
 @startuml class_workspace
 title ContrAI workspace — package overview (headline types + dependency direction)
 
-' --- All four palettes appear at once; styling is set per-class. ---
+' --- Every package palette appears at once; styling is set per-class. ---
 skinparam shadowing false
 skinparam class {
     FontColor #1A1A1A
@@ -125,6 +125,30 @@ package "contrai-scraper\n(Playwright spectator)" as P_scraper {
 }
 
 ' =========================================================
+' contrai-stats — rose
+' =========================================================
+package "contrai-stats\n(corpus reports)" as P_stats {
+    class "Catalog"         as T_catalog   #FCE4EC
+    class "SideRound"       as T_round     #FCE4EC
+    class "Tally"           as T_tally     #FCE4EC
+    class "DuoReport"       as T_duo       #FCE4EC
+    class "CorpusReference" as T_corpus    #FCE4EC
+    class "plates" as T_plates <<module>> #FCE4EC {
+        + draw_duo(report, reference, out, lang, window)
+    }
+    class "cli.py" as T_cli <<module>> #FCE4EC
+
+    T_duo *-- T_tally
+    T_corpus *-- T_tally
+    T_duo ..> T_round : tallied from
+    T_corpus ..> T_round : tallied from
+    T_plates ..> T_duo : draws
+    T_plates ..> T_corpus : against
+    T_cli ..> T_catalog : selects games
+    T_cli ..> T_plates
+}
+
+' =========================================================
 ' Cross-package dependencies
 ' =========================================================
 
@@ -145,10 +169,12 @@ note as N_analyzer_indep
 end note
 P_analyzer .. N_analyzer_indep
 
-' Data sits between core and both of its consumers
+' Data sits between core and its three consumers
 P_data ..> P_core : uses Card, Position, TeamSide,\nBid, RuleConfig, Auction,\nTrickRecord, ObservedContract
 P_engine ..> P_data : records, replays and\nverifies games
 P_scraper ..> P_data : writes observed games
+P_stats ..> P_data : reads the catalog,\nload_game per record
+P_stats ..> P_core : uses Position, TeamSide,\nContractBid, Suit, SlamLevel
 
 ' Web server: planned future component (not in repo yet)
 note as N_future
